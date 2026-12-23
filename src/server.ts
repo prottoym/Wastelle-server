@@ -3,7 +3,6 @@ import { env, features } from "./config/env.js";
 import { connectDb } from "./config/db.js";
 
 await connectDb();
-console.log("✅ MongoDB connected");
 
 const app = createApp();
 app.listen(env.PORT, () => {

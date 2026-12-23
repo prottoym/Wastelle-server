@@ -4,7 +4,7 @@ import { PAYMENT_STATUSES } from "../constants.js";
 
 const schema = new Schema(
   {
-    request: { type: Schema.Types.ObjectId, ref: "CollectionRequest", required: true, index: true },
+    request: { type: Schema.Types.ObjectId, ref: "CollectionRequest", required: true },
     customer: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
     requestNumber: { type: String, required: true },
     transactionId: { type: String, required: true, unique: true }, // our tran_id sent to the gateway
