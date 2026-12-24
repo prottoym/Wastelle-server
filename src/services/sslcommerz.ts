@@ -38,15 +38,28 @@ export async function initSession(i: InitInput): Promise<string> {
     cus_phone: i.customer.phone || "01700000000",
   });
 
-  const res = await fetch(`${base()}/gwprocess/v4/api.php`, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: form,
-    signal: AbortSignal.timeout(15000),
-  }).catch(() => null);
+  let res: Response | null = null;
+  try {
+    res = await fetch(`${base()}/gwprocess/v4/api.php`, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: form,
+      signal: AbortSignal.timeout(25000),
+    });
+  } catch (e) {
+    console.error("SSLCommerz init: could not reach the gateway:", e instanceof Error ? `${e.message} ${(e as { cause?: { code?: string } }).cause?.code ?? ""}` : e);
+    throw new AppError(502, "Could not start the payment. Please try again.");
+  }
 
-  const json = (await res?.json().catch(() => null)) as { status?: string; GatewayPageURL?: string } | null;
+  const text = await res.text().catch(() => "");
+  let json: { status?: string; failedreason?: string; GatewayPageURL?: string } | null = null;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    /* not JSON */
+  }
   if (!json || json.status !== "SUCCESS" || !json.GatewayPageURL) {
+    console.error(`SSLCommerz init failed (HTTP ${res.status}):`, json?.failedreason ?? text.slice(0, 300));
     throw new AppError(502, "Could not start the payment. Please try again.");
   }
   return json.GatewayPageURL;

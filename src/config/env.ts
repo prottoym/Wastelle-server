@@ -33,6 +33,11 @@ const schema = z.object({
   GEMINI_API_KEY: optional,
   GEMINI_MODEL: z.string().default("gemini-2.5-flash"),
 
+  // Optional free alternative to Gemini: any OpenAI-compatible provider (Groq, OpenRouter...).
+  AI_API_KEY: optional,
+  AI_BASE_URL: z.string().default("https://api.groq.com/openai/v1"),
+  AI_MODEL: z.string().default("llama-3.3-70b-versatile"),
+
   SSLCOMMERZ_STORE_ID: optional,
   SSLCOMMERZ_STORE_PASSWORD: optional,
   SSLCOMMERZ_IS_LIVE: z
@@ -56,5 +61,6 @@ export const env = parsed.data;
 export const features = {
   cloudinary: !!(env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET),
   gemini: !!env.GEMINI_API_KEY,
+  ai: !!(env.AI_API_KEY || env.GEMINI_API_KEY),
   sslcommerz: !!(env.SSLCOMMERZ_STORE_ID && env.SSLCOMMERZ_STORE_PASSWORD),
 };
